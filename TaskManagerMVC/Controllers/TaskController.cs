@@ -3,7 +3,8 @@ using DataAccess.Repositories;
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using TaskManagerMVC.Models;
 using TaskManagerMVC.ViewModels.Tasks;
 
@@ -19,8 +20,6 @@ namespace TaskManagerMVC.Controllers
         // Index
         public override TaskIndexVM PopulateIndexModel(TaskIndexVM model)
         {
-            TryUpdateModel(model);
-
             BaseRepository<Task> taskRepo = GetRepo();
 
             model.Items = taskRepo.GetAll(t => t.CreatorID == AuthenticationManager.LoggedUser.ID
@@ -55,8 +54,6 @@ namespace TaskManagerMVC.Controllers
         // Details
         public override TaskDetailsVM PopulateDetailsModel(TaskDetailsVM model)
         {
-            TryUpdateModel(model);
-
             BaseRepository<Task> taskRepo = GetRepo();
             UserRepository userRepo = RepoFactory.GetUserRepository();
             LogworkRepository logworkRepo = RepoFactory.GetLogworkRepository();
@@ -127,7 +124,7 @@ namespace TaskManagerMVC.Controllers
         }
 
         // Logwork
-        public PartialViewResult CreateLogwork(int? id)
+        public IActionResult CreateLogwork(int? id)
         {
             TaskCreateLogworkVM model = new TaskCreateLogworkVM()
             {
@@ -160,7 +157,7 @@ namespace TaskManagerMVC.Controllers
         }
 
         // Comment
-        public PartialViewResult CreateComment(int? id)
+        public IActionResult CreateComment(int? id)
         {
             TaskCreateCommentVM model = new TaskCreateCommentVM()
             {

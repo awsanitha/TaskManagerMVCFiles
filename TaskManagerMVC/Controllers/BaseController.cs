@@ -1,7 +1,7 @@
 ﻿using DataAccess.Entities;
 using DataAccess.Repositories;
 using System.Linq;
-using System.Web.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using TaskManagerMVC.Models;
 using TaskManagerMVC.ViewModels;
 
@@ -122,7 +122,7 @@ namespace TaskManagerMVC.Controllers
 
             if (entity == null)
             {
-                return HttpNotFound();
+                return NotFound();
             }
 
             entityRepo.Delete(entity);

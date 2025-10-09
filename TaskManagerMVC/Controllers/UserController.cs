@@ -16,8 +16,6 @@ namespace TaskManagerMVC.Controllers
         // Index
         public override UserIndexVM PopulateIndexModel(UserIndexVM model)
         {
-            TryUpdateModel(model);
-
             BaseRepository<User> userRepo = GetRepo();
 
             //if (model.SearchString != null)
