@@ -1,39 +1,55 @@
-﻿using DataAccess.Entities;
+using DataAccess.Entities;
 using DataAccess.Services;
-using System.Web;
+using Microsoft.AspNetCore.Http;
+using System.Linq;
 
 namespace TaskManagerMVC.Models
 {
     public static class AuthenticationManager
     {
+        private static IHttpContextAccessor _httpContextAccessor;
+        
+        public static void Initialize(IHttpContextAccessor httpContextAccessor)
+        {
+            _httpContextAccessor = httpContextAccessor;
+        }
+
         public static User LoggedUser
         {
             get
             {
-                if (HttpContext.Current != null && HttpContext.Current.Session["LoggedUser"] == null)
+                if (_httpContextAccessor?.HttpContext?.Session == null)
+                    return null;
+
+                var session = _httpContextAccessor.HttpContext.Session;
+                
+                if (!session.Keys.Contains("LoggedUser"))
                 {
-                    HttpContext.Current.Session["LoggedUser"] = new AuthenticationService();
+                    session.SetString("LoggedUser", "");
                 }
 
-                AuthenticationService authenticationService = (AuthenticationService)HttpContext.Current.Session["LoggedUser"];
-                return authenticationService.LoggedUser;
+                var authService = new AuthenticationService();
+                return authService.LoggedUser;
             }
         }
 
         public static void Login(string username, string password)
         {
-            if (HttpContext.Current != null && HttpContext.Current.Session["LoggedUser"] == null)
-            {
-                HttpContext.Current.Session["LoggedUser"] = new AuthenticationService();
-            }
+            if (_httpContextAccessor?.HttpContext?.Session == null)
+                return;
 
-            AuthenticationService authenticationService = (AuthenticationService)HttpContext.Current.Session["LoggedUser"];
-            authenticationService.AuthenticateUser(username, password);
+            var authService = new AuthenticationService();
+            authService.AuthenticateUser(username, password);
+            
+            _httpContextAccessor.HttpContext.Session.SetString("LoggedUser", username);
         }
 
         public static void Logout()
         {
-            HttpContext.Current.Session["LoggedUser"] = null;
+            if (_httpContextAccessor?.HttpContext?.Session != null)
+            {
+                _httpContextAccessor.HttpContext.Session.Remove("LoggedUser");
+            }
         }
     }
 }

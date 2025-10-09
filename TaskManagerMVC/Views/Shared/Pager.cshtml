@@ -1,19 +1,18 @@
-﻿@model TaskManagerMVC.Models.Pager
+@model TaskManagerMVC.Models.Pager
 
 @{
     string currentPageTemplate = Url.Action(Model.Action, Model.Controller) + "?";
-
     string pageSizeTemplate = Url.Action(Model.Action, Model.Controller) + "?";
 
-    foreach (var i in this.Request.QueryString)
+    foreach (var i in ViewContext.HttpContext.Request.Query)
     {
-        if (i.ToString() != Model.Prefix + "CurrentPage")
+        if (i.Key != Model.Prefix + "CurrentPage")
         {
-            currentPageTemplate += i.ToString() + "=" + Request[@i.ToString()] + "&";
+            currentPageTemplate += i.Key + "=" + i.Value + "&";
         }
-        if (i.ToString() != Model.Prefix + "PageSize" && i.ToString() != Model.Prefix + "CurrentPage")
+        if (i.Key != Model.Prefix + "PageSize" && i.Key != Model.Prefix + "CurrentPage")
         {
-            pageSizeTemplate += i.ToString() + "=" + Request[@i.ToString()] + "&";
+            pageSizeTemplate += i.Key + "=" + i.Value + "&";
         }
     }
 }
@@ -35,7 +34,7 @@
         @for (var page = Model.StartPage; page <= Model.EndPage; page++)
         {
             <li class="@(page == Model.CurrentPage ? "active" : "")">
-                <a href="@currentPageTemplate@(Model.Prefix + "CurrentPage=" + page)">@page.ToString()</a>
+                <a href="@currentPageTemplate@(Model.Prefix + "CurrentPage=" + page)">@(page.ToString())</a>
             </li>
         }
 
@@ -66,5 +65,6 @@
                     <a href="@pageSizeTemplate@(Model.Prefix + "CurrentPage=1")&@(Model.Prefix + "PageSize=" + 10)">10</a>
                 </li>
             </ul>
+        </li>
     </ul>
 }

@@ -1,4 +1,5 @@
-﻿@model TaskManagerMVC.ViewModels.Users.UserIndexVM
+﻿@using DataAccess.Entities
+@model TaskManagerMVC.ViewModels.Users.UserIndexVM
 
 @{
     ViewBag.Title = "Users - Index";
@@ -61,5 +62,5 @@
 </table>
 
 @{
-    Html.RenderPartial("Pager", Model.Pager);
+    await Html.RenderPartialAsync("Pager", Model.Pager);
 }
